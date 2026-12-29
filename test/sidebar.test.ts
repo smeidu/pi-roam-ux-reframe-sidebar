@@ -231,14 +231,20 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 			assert.deepEqual(actions, ["Plugins", 1, "none"]);
 			const metrics = await browser.evaluate(`(()=>{
  const group=document.querySelector('[data-ia-docked]');const box=group.getBoundingClientRect();
- const mark=document.querySelector('${row} [data-coding-pi-mark] svg').getBoundingClientRect();
+ const bar=document.querySelector('${row}');
+ const mark=bar.querySelector('[data-coding-pi-mark] svg').getBoundingClientRect();
+ const alignment=bar.matches('[data-coding-compact-top]')
+   ? [...bar.querySelectorAll('button,a')].every(button=>{
+     const r=button.getBoundingClientRect();
+     return !r.width || Math.abs(mark.left+mark.width/2-r.left-r.width/2)<0.5;
+   }) : mark.left===8;
  const reachable=[...group.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))});
- return [box.left,box.width,box.top+box.height/2,mark.left,reachable]})()`);
+ return [box.left,box.width,box.top+box.height/2,alignment,reachable]})()`);
 			if (process.env.IA_SHOTS)
 				await browser.screenshot(
 					join(process.env.IA_SHOTS, row.includes("compact") ? "host-compact.png" : "host-wide.png"),
 				);
-			assert.deepEqual(metrics, [236, 58, 22, 8, true]);
+			assert.deepEqual(metrics, [236, 58, 22, true, true]);
 			if (row === "[data-coding-rail-actions]") {
 				await browser.wait(`document.querySelector('[data-coding-rail-scroll]').scrollHeight>innerHeight`);
 				const result = await browser.evaluate(`(()=>{
