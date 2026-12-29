@@ -54,6 +54,11 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 		};
 		await browser.settled("[data-ia-plugins]");
 		await shot("expanded");
+		const gaps = await browser.evaluate(`Array.from(document.querySelectorAll('[data-ia-group]'), button => {
+ const label=document.createRange(); label.selectNodeContents(button.firstChild);
+ return Math.round(button.querySelector('svg').getBoundingClientRect().left-label.getBoundingClientRect().right);
+ })`);
+		assert.deepEqual(gaps, [4, 4, 4]);
 		const layers = ".ia-heading [data-coding-things-switch]";
 		await browser.settled("[data-coding-rail-actions] .ia-start a");
 		for (const state of ["all", "none", "content"]) {
