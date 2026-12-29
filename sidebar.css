@@ -381,3 +381,16 @@ body:has([data-coding-drawer] [data-ia-shared] button:focus-visible) [data-share
 	border-right: 0;
 	border-radius: 9px 0 0 9px;
 }
+
+/* The hosted New Session screen has no tab strip. Leave the entire shared
+ * header to the app canvas, including the area behind the host's switcher.
+ * Move the spacer's height outside the rail so its fill and divider both
+ * begin at the top of the composer screen, without adding a second gap. */
+[data-coding-app]:has([data-coding-start]):not(:has([data-title-row="up"]))
+	> [data-coding-sidebar][data-collapsed]:has([data-ia-host-row]) {
+	margin-block-start: var(--title-row-block-size, 0px);
+	scroll-padding-block-start: 0;
+	& > [data-coding-title-row] {
+		display: none;
+	}
+}

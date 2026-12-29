@@ -233,6 +233,59 @@ it("keeps the native Mac footer on one line at default and minimum widths", asyn
 	}
 });
 
+it("keeps the collapsed sidebar below the shared header on New Session", async (t) => {
+	const source = await copyFixture(t);
+	const policy = await hostFixture(t);
+	const page = await openPage(
+		{
+			plugins: process.env.IA_THEMES ? [source, policy, process.env.IA_THEMES] : [source, policy],
+			viewport: DESKTOP,
+			as: owner,
+			colorScheme: "light",
+		},
+		context,
+	);
+	try {
+		const { browser } = page;
+		if (process.env.IA_THEMES) {
+			await page.open("/?modal=pi.chrome.me/preferences");
+			await browser.settled("[data-reframe-switch]");
+			await browser.click("[data-reframe-switch]");
+			await browser.click("[data-rf-option=pineapple]");
+			await browser.wait('document.documentElement.dataset.rfTheme==="pineapple"');
+		}
+		await page.open("/?app=pi.coding.app");
+		await browser.settled("[data-coding-start]");
+		await browser.evaluate(`(()=>{const root=document.documentElement.style;
+ root.setProperty('--titlebar-area-x','240px');root.setProperty('--titlebar-area-y','0px');
+ root.setProperty('--titlebar-area-height','44px');root.setProperty('--titlebar-area-width','calc(100vw - 240px)');})()`);
+		await browser.settled("[data-ia-docked]");
+		await browser.click("[data-coding-rail-collapse]");
+		await browser.settled("[data-coding-compact-top] [data-coding-pi-mark]");
+		if (process.env.IA_THEMES) await browser.wait('document.documentElement.dataset.rfTheme==="pineapple"');
+		for (const height of [44, 52]) {
+			await browser.evaluate(`document.documentElement.style.setProperty('--titlebar-area-height','${height}px')`);
+			await browser.settled("[data-ia-docked] [data-coding-rail-collapse]");
+			if (process.env.IA_SHOTS && height === 44)
+				await browser.screenshot(join(process.env.IA_SHOTS, "ia-collapsed-start.png"));
+			const geometry = await browser.evaluate(`(()=>{
+ const rail=document.querySelector('[data-coding-sidebar]');
+ const rect=rail.getBoundingClientRect();
+ const start=document.querySelector('[data-coding-start]').getBoundingClientRect();
+ const dock=document.querySelector('[data-ia-docked]').getBoundingClientRect();
+ const spacer=rail.querySelector('[data-coding-title-row]').getBoundingClientRect();
+ return [rect.top,start.top,rect.bottom===start.bottom,spacer.height,dock.left,dock.top+dock.height/2];
+ })()`);
+			assert.deepEqual(geometry, [height, height, true, 0, 240, height / 2]);
+		}
+		await browser.click("[data-coding-rail-collapse]");
+		await browser.settled("[data-coding-rail-actions] [data-coding-pi-mark]");
+		assert.equal((await browser.box("[data-coding-sidebar]")).y, 0);
+	} finally {
+		await page.close(context);
+	}
+});
+
 it("positions desktop and mobile host controls, keeps the phone footer clear of the list", async (t) => {
 	const source = await copyFixture(t);
 	const policy = await hostFixture(t);
