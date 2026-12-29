@@ -18,7 +18,7 @@ import {
 	usePageSlot,
 	useRegistry,
 } from "@earendil-works/pi-roam/v1/web";
-import { HostKeepsSignIn } from "@earendil-works/pi-roam/v1/web/chrome";
+import { HostKeepsSignIn, useTitleRow, useTitleRowRegion } from "@earendil-works/pi-roam/v1/web/chrome";
 import {
 	CodingRailSections,
 	type RailFootModel,
@@ -78,10 +78,44 @@ export default defineFacet((_host, self) => {
 });
 
 const next = { none: "content", content: "all", all: "none" } as const;
+// The Radius shell reports the usable origin *after* its own Home button.
+// Never reposition host controls. Reserve our box so the tabs start after it.
+function useHostTools(hosted: boolean) {
+	const row = useTitleRow();
+	const [element, setElement] = useState<HTMLDivElement | null>(null);
+	const [dock, setDock] = useState(false);
+	useLayoutEffect(() => {
+		if (!hosted || !row || !element) {
+			setDock(false);
+			return;
+		}
+		const frame = element.closest("[data-frame]");
+		const measure = () => {
+			const bar = frame?.querySelector('[data-top-bar="row"]');
+			if (!bar) {
+				setDock(false);
+				return;
+			}
+			const { left, right, height } = bar.getBoundingClientRect();
+			let edge = right;
+			for (const slot of bar.querySelectorAll("[data-title-bar-slot]")) {
+				const box = slot.getBoundingClientRect();
+				if (box.width > 0) edge = Math.min(edge, box.left);
+			}
+			// Allow for two 28px buttons, their border and some room before the next item.
+			setDock(left > 0 && height >= 32 && edge - left >= 66);
+		};
+		measure();
+		return row.watch(measure);
+	}, [hosted, row, element]);
+	useTitleRowRegion(dock ? element : null);
+	return { setElement, dock, hostRow: hosted && row !== null };
+}
 function Footer({ model }: { model: RailFootModel }) {
 	const { frame, inbox, settings } = model;
 	// Desktop hosts already supply Home beside their machine switcher.
-	const hostHome = useRegistry(HostKeepsSignIn) && frame.kind === "sidebar";
+	const hostHome = useRegistry(HostKeepsSignIn) === true && frame.kind === "sidebar";
+	const { setElement, dock, hostRow } = useHostTools(hostHome);
 	const compact = frame.kind === "sidebar" && frame.collapsed;
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
@@ -152,10 +186,10 @@ function Footer({ model }: { model: RailFootModel }) {
 	);
 	const toggle = t(compact ? "expand" : "collapse");
 	return (
-		<div ref={foot} className="ia-footer" data-coding-rail-foot="">
+		<div ref={foot} className="ia-footer" data-ia-host-row={hostRow ? "" : undefined} data-coding-rail-foot="">
 			{slots ? createPortal(home, slots.start) : home}
 			{slots ? createPortal(mail, slots.end) : mail}
-			<div className="ia-tools">
+			<div ref={setElement} className="ia-tools" data-ia-docked={dock ? "" : undefined}>
 				{settings && (
 					<button
 						type="button"

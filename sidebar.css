@@ -197,3 +197,44 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 [data-coding-drawer-kept] [data-coding-rail-actions]:has(.ia-start) [data-coding-new-more] {
 	inline-size: 30px;
 }
+
+/* The shell's 24px Radius mark starts 8px from the viewport edge. Match
+ * that inset on our side, without consuming the host's titlebar area. */
+[data-coding-sidebar]:has([data-ia-host-row]) [data-coding-rail-actions] .ia-start [data-coding-pi-mark] {
+	margin-left: calc(8px - var(--rail-inset) - 3px);
+}
+[data-coding-sidebar]:has([data-ia-host-row]) [data-coding-compact-top] [data-coding-pi-mark] {
+	align-self: flex-start;
+	margin-left: 8px;
+}
+.ia-footer:has([data-ia-docked]) {
+	padding: 0;
+	border: 0;
+}
+.ia-footer .ia-tools[data-ia-docked] {
+	--app-region: no-drag;
+	position: fixed;
+	z-index: 2;
+	top: calc(var(--titlebar-area-y, 0px) + var(--title-row-block-size) / 2);
+	left: var(--titlebar-area-x);
+	transform: translateY(-50%);
+	flex-direction: row;
+	--ia-size: 28px;
+	border-radius: 9px;
+}
+.ia-footer .ia-tools[data-ia-docked] button {
+	width: 28px;
+	min-width: 0;
+	height: 28px;
+	padding: 0;
+	margin: 0;
+}
+.ia-tools[data-ia-docked] button + button {
+	border-top: 0;
+	border-inline-start: 1px solid var(--ia-line);
+	border-radius: 0 8px 8px 0;
+}
+.ia-tools[data-ia-docked] svg {
+	width: 18px;
+	height: 18px;
+}

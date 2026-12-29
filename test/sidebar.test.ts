@@ -133,7 +133,7 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 	}
 });
 
-it("omits the second desktop Home under the host policy, including when collapsed", async (t) => {
+it("docks beside host Home, aligns Pi and falls back when space runs out", async (t) => {
 	const source = await copyFixture(t);
 	// Simulate the bridge's registry contribution only in this isolated test copy.
 	const policy = await mkdtemp(join(tmpdir(), "ia-policy-"));
@@ -174,11 +174,32 @@ it("omits the second desktop Home under the host policy, including when collapse
 			context,
 		);
 		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
+		// Model the 44px Radius bar: its controls occupy the first 236 CSS pixels.
+		await browser.settled("[data-coding-rail-actions] [data-coding-pi-mark]");
+		await browser.evaluate(`(()=>{const root=document.documentElement.style;
+ root.setProperty('--titlebar-area-x','236px');root.setProperty('--titlebar-area-y','0px');
+ root.setProperty('--titlebar-area-height','44px');root.setProperty('--titlebar-area-width','calc(100vw - 236px)');})()`);
 		for (const row of ["[data-coding-rail-actions]", "[data-coding-compact-top]"]) {
 			await browser.settled(`${row} [data-coding-pi-mark]`);
 			assert.equal(await browser.evaluate(`document.querySelector('${row} .ia-start a')===null`), true);
+			await browser.settled("[data-ia-docked]");
+			const metrics = await browser.evaluate(`(()=>{
+ const group=document.querySelector('[data-ia-docked]');const box=group.getBoundingClientRect();
+ const mark=document.querySelector('${row} [data-coding-pi-mark] svg').getBoundingClientRect();
+ const reachable=[...group.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))});
+ return [box.left,box.width,box.top+box.height/2,mark.left,reachable]})()`);
+			if (process.env.IA_SHOTS)
+				await browser.screenshot(
+					join(process.env.IA_SHOTS, row.includes("compact") ? "host-compact.png" : "host-wide.png"),
+				);
+			assert.deepEqual(metrics, [236, 58, 22, 8, true]);
 			await browser.click("[data-coding-rail-collapse]");
 		}
+		await browser.click("[data-ia-docked] [data-coding-pi-settings]");
+		await browser.settled("[data-coding-pi-settings=on]");
+		await browser.evaluate(`document.documentElement.style.setProperty('--titlebar-area-width','52px')`);
+		await browser.wait('!document.querySelector("[data-ia-docked]")');
+		await browser.settled(".ia-footer [data-coding-rail-collapse]");
 	} finally {
 		await page.close(context);
 	}
