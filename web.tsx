@@ -24,6 +24,8 @@ import {
 	messages as chrome,
 	HostKeepsSignIn,
 	PluginsApp,
+	TitleBarItem,
+	useSharedPhoneBar,
 	useTitleRow,
 	useTitleRowRegion,
 } from "@earendil-works/pi-roam/v1/web/chrome";
@@ -124,6 +126,8 @@ function Footer({ model }: { model: RailFootModel }) {
 	// Desktop hosts already supply Home beside their machine switcher.
 	const hostHome = useRegistry(HostKeepsSignIn) === true && frame.kind === "sidebar";
 	const { setElement, dock, hostRow } = useHostTools(hostHome);
+	const phone = frame.kind === "drawer";
+	const shared = useSharedPhoneBar() && phone;
 	const compact = frame.kind === "sidebar" && frame.collapsed;
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
@@ -135,17 +139,14 @@ function Footer({ model }: { model: RailFootModel }) {
 	// Pi owns New, Search, their menus and the compact toolbar. Mount only our own
 	// portal targets around them, leaving React's nodes and event handlers in place.
 	useLayoutEffect(() => {
-		const area = foot.current?.closest("[data-coding-sidebar],[data-coding-drawer-kept]");
+		const area = foot.current?.closest<HTMLElement>("[data-coding-sidebar],[data-coding-drawer-kept]");
 		const bar = area?.querySelector(compact ? "[data-coding-compact-top]" : "[data-coding-rail-actions]");
 		if (!bar) {
 			setSlots(undefined);
 			return;
 		}
 		// Reserve the actual toolbar height, including any wrapped plugin actions.
-		const listFrame =
-			compact || !area?.matches("[data-coding-sidebar]")
-				? null
-				: bar.closest("[data-coding-rail-scroll]")?.parentElement;
+		const listFrame = phone ? area : compact ? null : bar.closest("[data-coding-rail-scroll]")?.parentElement;
 		const resize = new ResizeObserver(() => {
 			if (listFrame) listFrame.style.setProperty("--ia-actions-height", `${bar.getBoundingClientRect().height}px`);
 		});
@@ -182,17 +183,18 @@ function Footer({ model }: { model: RailFootModel }) {
 			start.remove();
 			end.remove();
 		};
-	}, [compact, createLabel]);
+	}, [compact, createLabel, phone]);
+	const homeLink = (
+		<a className="ia-chip" title={t("home")} aria-label={t("home")} href={href(homePath([]))}>
+			<HomeIcon />
+		</a>
+	);
 	const home = (
 		<>
 			<span data-coding-pi-mark="">
 				<PiMark size={24} />
 			</span>
-			{!hostHome && (
-				<a className="ia-chip" title={t("home")} aria-label={t("home")} href={href(homePath([]))}>
-					<HomeIcon />
-				</a>
-			)}
+			{!phone && !hostHome && homeLink}
 		</>
 	);
 	const mail = inbox && (
@@ -226,34 +228,52 @@ function Footer({ model }: { model: RailFootModel }) {
 		</>
 	);
 	const toggle = t(compact ? "expand" : "collapse");
+	const gear = settings && (
+		<button
+			type="button"
+			data-coding-pi-settings={settings.pressed ? "on" : "off"}
+			title={t("settings")}
+			aria-label={t("settings")}
+			aria-pressed={settings.pressed}
+			onClick={settings.toggle}
+		>
+			<SettingsIcon />
+		</button>
+	);
+	const tools = (
+		<div ref={setElement} className="ia-tools" data-ia-docked={dock ? "" : undefined}>
+			{phone && homeLink}
+			{gear}
+			{frame.kind === "sidebar" && (
+				<Sidebar.Trigger aria-expanded={!compact} aria-label={toggle} title={toggle} data-coding-rail-collapse="">
+					<DockToRightIcon />
+				</Sidebar.Trigger>
+			)}
+		</div>
+	);
 	return (
-		<div ref={foot} className="ia-footer" data-ia-host-row={hostRow ? "" : undefined} data-coding-rail-foot="">
+		<div
+			ref={foot}
+			data-ia-shared={shared ? "" : undefined}
+			className="ia-footer"
+			data-ia-host-row={hostRow ? "" : undefined}
+			data-coding-rail-foot=""
+		>
 			{slots ? createPortal(home, slots.start) : home}
 			{slots ? createPortal(endActions, slots.end) : endActions}
-			<div ref={setElement} className="ia-tools" data-ia-docked={dock ? "" : undefined}>
-				{settings && (
-					<button
-						type="button"
-						data-coding-pi-settings={settings.pressed ? "on" : "off"}
-						title={t("settings")}
-						aria-label={t("settings")}
-						aria-pressed={settings.pressed}
-						onClick={settings.toggle}
-					>
-						<SettingsIcon />
-					</button>
-				)}
-				{frame.kind === "sidebar" && (
-					<Sidebar.Trigger
-						aria-expanded={!compact}
-						aria-label={toggle}
-						title={toggle}
-						data-coding-rail-collapse=""
-					>
-						<DockToRightIcon />
-					</Sidebar.Trigger>
-				)}
-			</div>
+			{/* The modal drawer shields the title bar from taps. While open, show
+                its own copy at the same position, within the drawer's focus scope. */}
+			{shared && (
+				<TitleBarItem id={sidebar.id("phone-tools")}>
+					<div className="ia-phone-title">
+						<div className="ia-tools">
+							{homeLink}
+							{gear}
+						</div>
+					</div>
+				</TitleBarItem>
+			)}
+			{tools}
 		</div>
 	);
 }

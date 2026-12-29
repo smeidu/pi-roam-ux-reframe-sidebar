@@ -1,6 +1,6 @@
 # UX-reframe · IA + Sidebar Usability
 
-Keep New, Search and Inbox beside the Pi logo in a sticky footer while the project list scrolls above it. Home joins them in a standalone browser; hosted desktops keep their existing Home button instead. Fold Pinned, Projects and More independently, or collapse the whole Pi Roam Coding sidebar to a strip of icons.
+Keep New, Search and Inbox beside the Pi logo in a sticky footer while the project list scrolls above it. Home joins them in a standalone desktop browser; hosted desktops keep their existing Home button instead. Fold Pinned, Projects and More independently, or collapse the whole Pi Roam Coding sidebar to a strip of icons.
 
 Part of the [UX-reframe plugin collection](https://github.com/search?q=user%3Asmeidu+topic%3Api-roam-ux-reframe&type=repositories). Works without a theme plugin.
 
@@ -16,7 +16,7 @@ In Pi Roam, open **Plugins → Add plugin** as the Pi owner, paste the Git sourc
 git:github.com/smeidu/pi-roam-ux-reframe-sidebar@main
 ```
 
-To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.6`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
+To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.7`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
 
 ## Using the sidebar
 
@@ -24,6 +24,7 @@ To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sideb
 - **Plugins** (the shapes icon after Inbox) opens Pi’s plugin manager for owners. Like Pi’s own Plugins entry, it is not shown to other users.
 - **Pinned** appears when you pin a session. **Projects** contains the native workspace tree, including loose sessions. **More** contains Archive and, when the optional Automation plugin contributes a nonempty list, Automations. Fold choices are saved per person and sidebar root on this device.
 - The layers button beside **Projects** cycles through Pi’s Things visibility options. Click the sidebar button beside **Settings** to collapse or expand.
+- On phones, **Home** and **Settings** share the Radius header after the device selector. If that space is unavailable, they sit at the top of the open drawer. The footer reserves its own space at the bottom, including the phone’s safe area. Only the list scrolls.
 - In the Radius desktop shell, the Pi mark in the footer lines up with Radius at the top. **Settings** and the sidebar button use the shared title row immediately after Home. The group outline extends behind the host’s Home position without intercepting clicks. Settings and the toggle stay there when the sidebar collapses. If there is not enough room or no shared host row, they use the footer.
 - With [UI Themes](https://github.com/smeidu/pi-roam-ux-reframe-themes) set to **smeidu’s choice**, the sidebar and phone drawer follow the theme’s warm ivory background (UI Themes 0.1.4 or later). Otherwise the sidebar follows Pi’s theme.
 

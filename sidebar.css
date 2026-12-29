@@ -186,9 +186,6 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 	border-top: 1px solid var(--ia-line);
 	border-radius: 0 0 9px 9px;
 }
-[data-coding-drawer-kept] .ia-footer {
-	padding-bottom: 14px;
-}
 [data-coding-drawer-kept] {
 	--ia-size: 40px;
 }
@@ -268,25 +265,63 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 [data-coding-sidebar][data-collapsed]:has(.ia-start) > :has(> .ia-footer) {
 	order: 2;
 }
-/* The phone drawer has no outer scroll-area wrapper. */
-[data-coding-drawer-kept] [data-coding-rail]:has(.ia-start) {
-	min-height: 100%;
+/* Keep the drawer's native scrolling list between two separate rows. The
+ * toolbar uses the popup as its containing block, not the list viewport. */
+[data-coding-drawer-kept][data-ia-list-frame] {
+	padding-bottom: var(--ia-actions-height, 64px);
+	gap: 0;
 }
-[data-coding-drawer-kept] [data-coding-rail-actions]:has(.ia-start) {
-	order: 1;
-	margin-top: auto;
-	flex: none;
-	position: sticky;
-	bottom: 0;
+[data-coding-drawer-kept][data-ia-list-frame] [data-coding-rail-actions] {
+	padding: 10px 12px max(10px, var(--safe-area-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
 	z-index: 1;
-	padding-block: 10px;
-	border-top: 1px solid var(--ia-line);
-	background: var(--semantic-color-background-canvas);
 }
-html[data-rf-theme="smeidu"] [data-coding-drawer-kept] [data-coding-rail-actions]:has(.ia-start) {
-	background: var(--ember-rail);
+[data-coding-drawer-kept] .ia-footer {
+	order: -1;
+	padding: 0 12px 8px;
+	border: 0;
+	border-bottom: 1px solid var(--ia-line);
 }
-
+/* Shared Radius phone bar. Keep its slot measured while the drawer is
+ * modal. Only the drawer's controls get taps or focus while open. If the
+ * title item folds into More, leave these in the drawer's own top row. */
+[data-coding-drawer-kept]:is([data-starting-style], [data-ending-style], [data-swiping]) .ia-footer[data-ia-shared] {
+	visibility: hidden;
+}
+body:has([data-coding-drawer]) [data-shared-phone-bar] .ia-phone-title {
+	visibility: hidden;
+}
+body:has([data-shared-phone-bar]:not([data-second-row]) [data-title-bar-slot="items"] > :not([hidden]) .ia-phone-title)
+	[data-coding-drawer-kept]:has([data-ia-shared]) {
+	overflow: visible;
+}
+body:has([data-shared-phone-bar]:not([data-second-row]) [data-title-bar-slot="items"] > :not([hidden]) .ia-phone-title)
+	[data-coding-drawer-kept]
+	.ia-footer[data-ia-shared] {
+	position: absolute;
+	left: calc(var(--titlebar-area-x) - 1px);
+	top: calc(var(--titlebar-area-y) + var(--titlebar-area-height) / 2 - var(--safe-area-inset-top) - 1px);
+	transform: translateY(-50%);
+	padding: 0;
+	border: 0;
+}
+.ia-tools:has(> a) {
+	--ia-size: 36px;
+	--ia-line: var(--semantic-color-border-secondary);
+	--ia-face: var(--semantic-color-background-surface);
+}
+.ia-tools > a.ia-chip {
+	border: 0;
+	background: transparent;
+	border-radius: 9px 0 0 9px;
+}
+.ia-tools > a.ia-chip + button {
+	border-inline-start: 1px solid var(--ia-line);
+	border-radius: 0 9px 9px 0;
+}
+.ia-tools:has(> a) svg {
+	inline-size: 19px;
+	block-size: 19px;
+}
 /* The built-in New and Search actions use secondary icon ink by default.
  * Match Inbox without overriding the three brand colours of the Pi mark. */
 :is([data-coding-rail-actions], [data-coding-compact-top]):has(.ia-start) :is(button, a.ia-chip) svg {

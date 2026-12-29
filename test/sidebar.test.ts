@@ -123,7 +123,7 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 		}
 		await browser.size(PHONE);
 		await browser.click("[data-coding-rail-open]");
-		await browser.settled("[data-coding-drawer] .ia-start a");
+		await browser.settled("[data-coding-drawer] .ia-tools a");
 		await browser.settled("[data-coding-drawer]");
 		if (process.env.IA_THEMES) {
 			assert.equal(
@@ -138,7 +138,8 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 			await browser.evaluate(`(()=>{
  const drawer=document.querySelector('[data-coding-drawer]');
  const actions=drawer.querySelector('[data-coding-rail-actions]');
- return actions.getBoundingClientRect().bottom>drawer.getBoundingClientRect().bottom-120;
+ const bounds=actions.getBoundingClientRect();
+ return Math.abs(bounds.bottom-drawer.getBoundingClientRect().bottom)<=1 && drawer.querySelector('[data-coding-rail-scroll]').getBoundingClientRect().bottom<=bounds.top;
  })()`),
 			true,
 		);
@@ -147,7 +148,7 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 	}
 });
 
-it("docks beside host Home, aligns Pi and falls back when space runs out", async (t) => {
+it("positions desktop and mobile host controls, keeps the phone footer clear of the list", async (t) => {
 	const source = await copyFixture(t);
 	// Simulate the bridge's registry contribution only in this isolated test copy.
 	const policy = await mkdtemp(join(tmpdir(), "ia-policy-"));
@@ -169,8 +170,8 @@ it("docks beside host Home, aligns Pi and falls back when space runs out", async
 	await writeFile(
 		join(policy, "web.ts"),
 		`import {defineFacet} from '@earendil-works/pi-roam/v1';
- import {HostKeepsSignIn} from '@earendil-works/pi-roam/v1/web/chrome';
- export default defineFacet((_host,self)=>{self.contribute(HostKeepsSignIn,true)});`,
+ import {HostKeepsSignIn,HostPhoneRail} from '@earendil-works/pi-roam/v1/web/chrome';
+ export default defineFacet((_host,self)=>{self.contribute(HostKeepsSignIn,true);self.contribute(HostPhoneRail,8)});`,
 	);
 
 	const page = await openPage({ plugins: [source, policy], viewport: DESKTOP, as: owner }, context);
@@ -250,6 +251,43 @@ it("docks beside host Home, aligns Pi and falls back when space runs out", async
 		await browser.settled(".ia-footer [data-coding-rail-collapse]");
 		await browser.click("[data-ia-plugins]");
 		await browser.wait(`new URL(location.href).searchParams.get('app')==='pi.chrome.plugins'`);
+		await browser.size(PHONE);
+		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
+		await browser.evaluate(`(()=>{const root=document.documentElement.style;
+ for(const [key,value] of Object.entries({'titlebar-area-x':'114px','titlebar-area-y':'38px','titlebar-area-height':'48px','titlebar-area-width':'calc(100vw - 164px)','safe-area-inset-top':'86px','safe-area-inset-bottom':'24px','safe-area-inset-left':'0px','safe-area-inset-right':'0px'}))root.setProperty('--'+key,value);})()`);
+		await browser.settled("[data-shared-phone-bar] [data-coding-rail-open]");
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, "ia-shared.png"));
+		await browser.wait(
+			`document.querySelector('[data-coding-drawer] [data-coding-rail-scroll]').scrollHeight>innerHeight`,
+		);
+		const mobile = await browser.evaluate(`(()=>{
+ const drawer=document.querySelector('[data-coding-drawer]');
+ const tools=drawer.querySelector('.ia-tools');
+ const rect=tools.getBoundingClientRect();
+ const list=drawer.querySelector('[data-coding-rail-scroll]');
+ const footer=drawer.querySelector('[data-coding-rail-actions]');
+ const start=footer.getBoundingClientRect();
+ list.scrollTop=list.scrollHeight;
+ const end=footer.getBoundingClientRect();
+ const last=drawer.querySelector('[data-coding-archive]').getBoundingClientRect();
+ const reachable=[...drawer.querySelectorAll('.ia-tools a,.ia-tools button,[data-coding-rail-actions] button,[data-coding-rail-actions] a')].every(control=>{
+ const r=control.getBoundingClientRect();return control.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ });
+ return [rect.left,rect.top+rect.height/2,reachable,list.scrollTop>0,start.top===end.top,
+ list.getBoundingClientRect().bottom<=end.top,last.bottom<=end.top,Math.round(innerHeight-end.bottom),
+ end.bottom-footer.querySelector('[data-coding-new]').getBoundingClientRect().bottom>=24];
+ })()`);
+		assert.deepEqual(mobile, [114, 62, true, true, true, true, true, 1, true]);
+		await browser.click("[data-coding-drawer] [data-coding-pi-settings]");
+		await browser.wait(
+			`!document.querySelector('[data-coding-drawer]') && !!document.querySelector('[data-shared-phone-bar] [data-coding-pi-settings=on]')`,
+		);
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		await browser.click("[data-coding-drawer] .ia-tools a");
+		await browser.wait(`location.pathname==="/"&&!document.querySelector('[data-coding-drawer]')`);
 	} finally {
 		await page.close(context);
 	}
