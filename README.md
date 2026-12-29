@@ -16,12 +16,12 @@ In Pi Roam, open **Plugins → Add plugin** as the Pi owner, paste the Git sourc
 git:github.com/smeidu/pi-roam-ux-reframe-sidebar@main
 ```
 
-To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.9`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
+To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.10`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
 
 ## Using the sidebar
 
 - **+** starts a session when available. The adjacent **⋯** opens Pi’s creation menu. Search and Inbox keep their original commands and permissions.
-- **Plugins** (the shapes icon after Inbox) opens Pi’s plugin manager for owners. Like Pi’s own Plugins entry, it is not shown to other users.
+- **Plugins** (the shapes icon after Inbox) opens Pi’s plugin manager for owners. The native macOS sidebar omits this shortcut so New, Search, Inbox, Settings and the sidebar toggle fit on one line. Owners can still open **Settings → This Pi → Plugins**.
 - **Pinned** appears when you pin a session. **Projects** contains the native workspace tree, including loose sessions. **More** contains Archive and, when the optional Automation plugin contributes a nonempty list, Automations. Fold choices are saved per person and sidebar root on this device.
 - The layers button beside **Projects** cycles through Pi’s Things visibility options. Click the sidebar button beside **Settings** to collapse or expand.
 - On phones, the shared Radius header keeps **Sidebar**, **Home** and **Settings** available on Plugins and other views. Outside Coding, tapping Sidebar switches to Coding and opens its native drawer. Home and Settings stay in place as the drawer slides and sections fold. Without a shared header or enough space, they sit at the top of the open drawer. The footer reserves its own space at the bottom, including the phone’s safe area. Only the list scrolls.
