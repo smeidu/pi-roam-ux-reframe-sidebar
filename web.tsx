@@ -11,6 +11,7 @@ import {
 	KeyboardArrowDownIcon,
 	LayersIcon,
 	PiMark,
+	pageHold,
 	plugin,
 	SettingsIcon,
 	ShapesIcon,
@@ -24,7 +25,6 @@ import {
 	messages as chrome,
 	HostKeepsSignIn,
 	PluginsApp,
-	TitleBarItem,
 	useSharedPhoneBar,
 	useTitleRow,
 	useTitleRowRegion,
@@ -37,6 +37,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/coding";
 import { useLayoutEffect, useRef, useState } from "react";
 import { messages } from "./messages.ts";
+import { PhoneNavigation, usePhoneSettings } from "./phone.tsx";
 import { sidebar } from "./plugin.ts";
 import "./sidebar.css";
 
@@ -51,6 +52,7 @@ const groups = [
 ] as const;
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
+	pageHold(self, PhoneNavigation);
 	self.contribute(
 		CodingRailSections,
 		groups.map(({ name, order }) => ({
@@ -128,6 +130,7 @@ function Footer({ model }: { model: RailFootModel }) {
 	const { setElement, dock, hostRow } = useHostTools(hostHome);
 	const phone = frame.kind === "drawer";
 	const shared = useSharedPhoneBar() && phone;
+	usePhoneSettings(shared ? settings : undefined);
 	const compact = frame.kind === "sidebar" && frame.collapsed;
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
@@ -261,18 +264,6 @@ function Footer({ model }: { model: RailFootModel }) {
 		>
 			{slots ? createPortal(home, slots.start) : home}
 			{slots ? createPortal(endActions, slots.end) : endActions}
-			{/* The modal drawer shields the title bar from taps. While open, show
-                its own copy at the same position, within the drawer's focus scope. */}
-			{shared && (
-				<TitleBarItem id={sidebar.id("phone-tools")}>
-					<div className="ia-phone-title">
-						<div className="ia-tools">
-							{homeLink}
-							{gear}
-						</div>
-					</div>
-				</TitleBarItem>
-			)}
 			{tools}
 		</div>
 	);

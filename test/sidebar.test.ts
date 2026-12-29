@@ -174,7 +174,14 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
  export default defineFacet((_host,self)=>{self.contribute(HostKeepsSignIn,true);self.contribute(HostPhoneRail,8)});`,
 	);
 
-	const page = await openPage({ plugins: [source, policy], viewport: DESKTOP, as: owner }, context);
+	const page = await openPage(
+		{
+			plugins: process.env.IA_THEMES ? [source, policy, process.env.IA_THEMES] : [source, policy],
+			viewport: DESKTOP,
+			as: owner,
+		},
+		context,
+	);
 	try {
 		const { browser } = page;
 		const store = await thingsStore(page.server.host, context);
@@ -201,6 +208,10 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 			context,
 		);
 		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
+		await browser.settled("[data-coding-places]");
+		await browser.click("[data-coding-places] [data-coding-more]");
+		await browser.click('[data-coding-action="pi.coding.pin"]');
+		await browser.settled("[data-coding-pinned-item]");
 		// Model the 44px Radius bar: its controls occupy the first 236 CSS pixels.
 		await browser.settled("[data-coding-rail-actions] [data-coding-pi-mark]");
 		await browser.evaluate(`(()=>{const root=document.documentElement.style;
@@ -256,6 +267,21 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 		await browser.evaluate(`(()=>{const root=document.documentElement.style;
  for(const [key,value] of Object.entries({'titlebar-area-x':'114px','titlebar-area-y':'38px','titlebar-area-height':'48px','titlebar-area-width':'calc(100vw - 164px)','safe-area-inset-top':'86px','safe-area-inset-bottom':'24px','safe-area-inset-left':'0px','safe-area-inset-right':'0px'}))root.setProperty('--'+key,value);})()`);
 		await browser.settled("[data-shared-phone-bar] [data-coding-rail-open]");
+		await browser.settled("[data-shared-phone-bar] .ia-phone-title [data-coding-pi-settings]");
+		await browser.evaluate(`(()=>{
+ const controls=document.querySelector('[data-shared-phone-bar] .ia-phone-title');
+ const buttons=[...controls.querySelectorAll('a,button')];
+ if(buttons.length!==2)throw new Error('Expected Home and Settings');
+ const rects=buttons.map(b=>b.getBoundingClientRect());
+ window.iaMoved=false;
+ const check=()=>{
+ const copy=document.querySelector('[data-coding-drawer-kept] [data-ia-shared]');
+ if(copy?.checkVisibility({opacityProperty:true,visibilityProperty:true}))window.iaMoved=true;
+ buttons.forEach((b,i)=>{
+ const box=b.getBoundingClientRect();
+ if(!b.isConnected||box.x!==rects[i].x||box.y!==rects[i].y||!box.width||!b.checkVisibility({opacityProperty:true,visibilityProperty:true}))window.iaMoved=true;
+ });if(!window.iaStopped)requestAnimationFrame(check)};check();
+ })()`);
 		await browser.click("[data-coding-rail-open]");
 		await browser.settled("[data-coding-drawer]");
 		if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, "ia-shared.png"));
@@ -280,14 +306,52 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
  end.bottom-footer.querySelector('[data-coding-new]').getBoundingClientRect().bottom>=24];
  })()`);
 		assert.deepEqual(mobile, [114, 62, true, true, true, true, true, 1, true]);
-		await browser.click("[data-coding-drawer] [data-coding-pi-settings]");
-		await browser.wait(
-			`!document.querySelector('[data-coding-drawer]') && !!document.querySelector('[data-shared-phone-bar] [data-coding-pi-settings=on]')`,
-		);
-		await browser.click("[data-coding-rail-open]");
+		for (const name of ["more", "projects", "pinned"]) {
+			const button = `[data-coding-drawer] [data-ia-group="${name}"]`;
+			await browser.click(button);
+			await browser.wait(`document.querySelector('${button}').getAttribute('aria-expanded')==='false'`);
+			await browser.click(button);
+			await browser.wait(`document.querySelector('${button}').getAttribute('aria-expanded')==='true'`);
+		}
+		const plugins = async () => {
+			await browser.click("[data-coding-drawer] [data-ia-plugins]");
+			await browser.wait(`new URL(location.href).searchParams.get('app')==='pi.chrome.plugins'`);
+			await browser.settled("[data-ia-return-rail]");
+			await browser.settled("[data-shared-phone-bar] .ia-phone-title [data-coding-pi-settings]");
+		};
+		const openRailFromCodingSettings = async () => {
+			await browser.wait(
+				`!document.querySelector('[data-coding-drawer-kept]:not([hidden])') && !!document.querySelector('[data-shared-phone-bar] [data-coding-pi-settings=on]')`,
+			);
+			await browser.settled("[data-coding-rail-open]");
+			await browser.click("[data-coding-rail-open]");
+			await browser.settled("[data-coding-drawer]");
+		};
+		await plugins();
+		if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, "ia-plugins.png"));
+		await browser.click("[data-ia-return-rail]");
 		await browser.settled("[data-coding-drawer]");
+		await browser.click("[data-coding-drawer] [data-coding-pi-settings]");
+		await openRailFromCodingSettings();
+		await plugins();
+		await browser.click("[data-shared-phone-bar] [data-coding-pi-settings]");
+		await browser.settled("[data-shared-phone-bar] [data-coding-pi-settings=on]");
+		await browser.settled("[data-ia-return-rail]");
+		await browser.click("[data-shared-phone-bar] [data-coding-pi-settings=on]");
+		await browser.wait(`new URL(location.href).searchParams.get('app')==='pi.chrome.plugins'`);
+		await browser.click("[data-ia-return-rail]");
+		await browser.settled("[data-coding-drawer]");
+		assert.equal(await browser.evaluate("(()=>{window.iaStopped=true;return window.iaMoved})()"), false);
 		await browser.click("[data-coding-drawer] .ia-tools a");
-		await browser.wait(`location.pathname==="/"&&!document.querySelector('[data-coding-drawer]')`);
+		await browser.wait(`location.pathname==="/"&&!document.querySelector('[data-coding-drawer-kept]:not([hidden])')`);
+		await browser.settled("[data-shared-phone-bar] [data-ia-return-rail]");
+		await browser.click("[data-ia-return-rail]");
+		await browser.settled("[data-coding-drawer]");
+		await plugins();
+		await browser.click("[data-shared-phone-bar] .ia-phone-title a");
+		await browser.wait(
+			`location.pathname==="/" && new URL(location.href).searchParams.get('app')!=='pi.chrome.plugins'`,
+		);
 	} finally {
 		await page.close(context);
 	}

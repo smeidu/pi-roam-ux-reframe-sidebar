@@ -281,17 +281,11 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 	border: 0;
 	border-bottom: 1px solid var(--ia-line);
 }
-/* Shared Radius phone bar. Keep its slot measured while the drawer is
- * modal. Only the drawer's controls get taps or focus while open. If the
- * title item folds into More, leave these in the drawer's own top row. */
-[data-coding-drawer-kept]:is([data-starting-style], [data-ending-style], [data-swiping]) .ia-footer[data-ia-shared] {
-	visibility: hidden;
-}
-body:has([data-coding-drawer]) [data-shared-phone-bar] .ia-phone-title {
-	visibility: hidden;
-}
+/* Keep the actual header painted throughout opening, closing and swiping.
+ * Pi's modal drawer blocks taps above it. Use its own equivalent buttons
+ * as hit targets only when settled, with a visible keyboard focus ring. */
 body:has([data-shared-phone-bar]:not([data-second-row]) [data-title-bar-slot="items"] > :not([hidden]) .ia-phone-title)
-	[data-coding-drawer-kept]:has([data-ia-shared]) {
+[data-coding-drawer-kept]:has([data-ia-shared]) {
 	overflow: visible;
 }
 body:has([data-shared-phone-bar]:not([data-second-row]) [data-title-bar-slot="items"] > :not([hidden]) .ia-phone-title)
@@ -301,8 +295,20 @@ body:has([data-shared-phone-bar]:not([data-second-row]) [data-title-bar-slot="it
 	left: calc(var(--titlebar-area-x) - 1px);
 	top: calc(var(--titlebar-area-y) + var(--titlebar-area-height) / 2 - var(--safe-area-inset-top) - 1px);
 	transform: translateY(-50%);
+	opacity: 0;
 	padding: 0;
 	border: 0;
+}
+/* Reflect keyboard focus on the stationary glyph, never on a sliding copy. */
+body:has([data-coding-drawer] [data-ia-shared] a:focus-visible) [data-shared-phone-bar] .ia-phone-title a,
+body:has([data-coding-drawer] [data-ia-shared] button:focus-visible) [data-shared-phone-bar] .ia-phone-title button {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+[data-coding-drawer-kept]:is([data-starting-style], [data-ending-style], [data-swiping])
+	.ia-footer[data-ia-shared]
+	.ia-tools {
+	pointer-events: none;
 }
 .ia-tools:has(> a) {
 	--ia-size: 36px;
