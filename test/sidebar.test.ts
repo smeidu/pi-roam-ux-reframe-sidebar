@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { cp, mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { it } from "node:test";
+import { it, type TestContext } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { DESKTOP, ids, openPage, owner, PHONE, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 
-it("groups native rows, keeps actions available when collapsed and supports the drawer", async (t) => {
+async function copyFixture(t: TestContext) {
 	const fixture = await mkdtemp(join(tmpdir(), "ia-test-"));
 	t.after(() => rm(fixture, { recursive: true, force: true }));
 	const source = join(fixture, "sidebar");
@@ -15,6 +15,10 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 		recursive: true,
 		filter: (path) => !["node_modules", ".git"].includes(basename(path)),
 	});
+	return source;
+}
+it("groups native rows, keeps actions available when collapsed and supports the drawer", async (t) => {
+	const source = await copyFixture(t);
 	const page = await openPage(
 		{
 			plugins: process.env.IA_THEMES ? [source, process.env.IA_THEMES] : [source],
@@ -49,6 +53,17 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 			if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, `ia-${name}.png`));
 		};
 		await shot("expanded");
+		const layers = ".ia-heading [data-coding-things-switch]";
+		await browser.settled("[data-coding-rail-actions] .ia-start a");
+		for (const state of ["all", "none", "content"]) {
+			await browser.click(layers);
+			await browser.wait(`document.querySelector('${layers}')?.dataset.codingThingsSwitch==='${state}'`);
+			assert.equal(
+				await browser.evaluate(`document.querySelector('[data-ia-group=projects]').getAttribute('aria-expanded')`),
+				"true",
+			);
+		}
+
 		const shown = (selector: string) =>
 			browser.evaluate<boolean>(`document.querySelector('${selector}').getClientRects().length>0`);
 		for (const [group, content] of [
@@ -105,6 +120,57 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 		await browser.settled("[data-coding-drawer] .ia-start a");
 		await browser.settled("[data-coding-drawer]");
 		await shot("phone");
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("omits the second desktop Home under the host policy, including when collapsed", async (t) => {
+	const source = await copyFixture(t);
+	// Simulate the bridge's registry contribution only in this isolated test copy.
+	const policy = await mkdtemp(join(tmpdir(), "ia-policy-"));
+	t.after(() => rm(policy, { recursive: true, force: true }));
+	await writeFile(
+		join(policy, "plugin.json"),
+		JSON.stringify({
+			name: "fixture.host",
+			version: "0.1.0",
+			title: "Host policy",
+			description: "Simulate a desktop host.",
+			requires: ["pi.chrome"],
+		}),
+	);
+	await writeFile(
+		join(policy, "plugin.ts"),
+		`import {plugin} from '@earendil-works/pi-roam/v1'; export const host=plugin('fixture.host');`,
+	);
+	await writeFile(
+		join(policy, "web.ts"),
+		`import {defineFacet} from '@earendil-works/pi-roam/v1';
+ import {HostKeepsSignIn} from '@earendil-works/pi-roam/v1/web/chrome';
+ export default defineFacet((_host,self)=>{self.contribute(HostKeepsSignIn,true)});`,
+	);
+
+	const page = await openPage({ plugins: [source, policy], viewport: DESKTOP, as: owner }, context);
+	try {
+		const { browser } = page;
+		const store = await thingsStore(page.server.host, context);
+		const session = await store.makeWorkspace(
+			{
+				workspace: store.pi,
+				kind: SessionWorkspace.name,
+				name: "Hosted desktop",
+				input: {},
+				by: { kind: "plugin", plugin: ids.plugin("test.maker") },
+			},
+			context,
+		);
+		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
+		for (const row of ["[data-coding-rail-actions]", "[data-coding-compact-top]"]) {
+			await browser.settled(`${row} [data-coding-pi-mark]`);
+			assert.equal(await browser.evaluate(`document.querySelector('${row} .ia-start a')===null`), true);
+			await browser.click("[data-coding-rail-collapse]");
+		}
 	} finally {
 		await page.close(context);
 	}

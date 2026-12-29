@@ -1,6 +1,6 @@
 # UX-reframe · IA + Sidebar Usability
 
-Put Home, New, Search and Inbox beside the Pi logo. Fold Pinned, Projects and More independently, or collapse the whole Pi Roam Coding sidebar to a strip of icons.
+Put New, Search and Inbox beside the Pi logo. Home joins them in a standalone browser; hosted desktops keep their existing Home button instead. Fold Pinned, Projects and More independently, or collapse the whole Pi Roam Coding sidebar to a strip of icons.
 
 Part of the [UX-reframe plugin collection](https://github.com/search?q=user%3Asmeidu+topic%3Api-roam-ux-reframe&type=repositories). Works without a theme plugin.
 
@@ -16,18 +16,18 @@ In Pi Roam, open **Plugins → Add plugin** as the Pi owner, paste the Git sourc
 git:github.com/smeidu/pi-roam-ux-reframe-sidebar@main
 ```
 
-To pin the first release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.0`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
+To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.1`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
 
 ## Using the sidebar
 
 - **+** starts a session when available. The adjacent **⋯** opens Pi’s creation menu. Search and Inbox keep their original commands and permissions.
 - **Pinned** appears when you pin a session. **Projects** contains the native workspace tree, including loose sessions. **More** contains Archive and, when the optional Automation plugin contributes a nonempty list, Automations. Fold choices are saved per person and sidebar root on this device.
-- The layers button cycles through Pi’s Things visibility options. **Settings** and **Collapse** sit together at the bottom. Click the bottom button in the compact sidebar to expand again.
+- The layers button beside **Projects** cycles through Pi’s Things visibility options. **Settings** and **Collapse** sit together at the bottom. Click the bottom button in the compact sidebar to expand again.
 - With [UI Themes](https://github.com/smeidu/pi-roam-ux-reframe-themes) set to **smeidu’s choice**, the sidebar uses the [UX-reframe site’s](https://roam-reframed.smeidu.com/#foundations) light paper (`#F6F4F0`). Otherwise the sidebar follows Pi’s theme.
 
 ## Compatibility
 
-Tested with Pi Roam 1.12.0. English and German labels. The host app owns the Radius logo, machine selector and its own Home button, so they stay in the host title bar. Some hosts also put Inbox in their phone menu.
+Tested with Pi Roam 1.12.0. English and German labels. The host app owns the Radius logo, machine selector and its own Home button. The [host bridge](https://github.com/earendil-works/pi/blob/main/apps/roam/plugins/host-bridge/spec/README.md) reports where these controls are, but cannot move them into the sidebar. Some hosts also put Inbox in their phone menu.
 
 This plugin contributes section headings to `CodingRailSections` and replaces `RailFootView`. It uses Pi’s existing toolbar and section attributes for layout. Avoid enabling a second footer replacement. Changes to Pi’s markup may require an update. No extra server, analytics, credentials or external requests.
 

@@ -11,7 +11,25 @@
 	display: none;
 }
 .ia-heading {
-	margin: 14px 0 3px;
+	display: flex;
+	align-items: center;
+	margin: 10px 0 2px;
+}
+.ia-heading h3 {
+	flex: 1;
+	margin: 0;
+}
+.ia-heading [data-coding-things-switch] {
+	width: 30px;
+	justify-content: center;
+	padding-inline: 0;
+	margin-inline-end: 6px;
+}
+[data-coding-browse] > [data-coding-section]:has(.ia-heading):first-child .ia-heading,
+[data-coding-browse]:not(:has([data-coding-pinned]))
+	[data-coding-section="smeidu.reframe.sidebar.projects"]
+	.ia-heading {
+	margin-top: 0;
 }
 .ia-heading button {
 	width: 100%;
@@ -50,7 +68,7 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 	flex-flow: row wrap;
 	gap: 6px;
 	align-items: center;
-	padding: 10px 3px 4px;
+	padding: 6px 3px 2px;
 }
 .ia-start,
 .ia-end {
@@ -131,7 +149,7 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 }
 .ia-footer {
 	padding: 14px 16px 0;
-	justify-content: space-between;
+	justify-content: flex-end;
 	border-top: 1px solid var(--ia-line);
 }
 .ia-tools {

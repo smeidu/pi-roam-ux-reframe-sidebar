@@ -16,8 +16,15 @@ import {
 	useLinkHref,
 	useMessages,
 	usePageSlot,
+	useRegistry,
 } from "@earendil-works/pi-roam/v1/web";
-import { CodingRailSections, type RailFootModel, RailFootView } from "@earendil-works/pi-roam/v1/web/coding";
+import { HostKeepsSignIn } from "@earendil-works/pi-roam/v1/web/chrome";
+import {
+	CodingRailSections,
+	type RailFootModel,
+	RailFootView,
+	type RailModel,
+} from "@earendil-works/pi-roam/v1/web/coding";
 import { useLayoutEffect, useRef, useState } from "react";
 import { messages } from "./messages.ts";
 import { sidebar } from "./plugin.ts";
@@ -40,16 +47,29 @@ export default defineFacet((_host, self) => {
 			slot: "body" as const,
 			part: sidebar.id(name),
 			order,
-			component: function Heading({ root }: { root: string }) {
+			component: function Heading({ root, model }: { root: string; model: RailModel }) {
 				const [open, setOpen] = usePageSlot(openSlot, `${root}:${name}`);
 				const { t } = useMessages(messages);
 				return (
-					<h3 className="ia-heading">
-						<button type="button" data-ia-group={name} aria-expanded={open} onClick={() => setOpen(!open)}>
-							{t(name)}
-							<KeyboardArrowDownIcon />
-						</button>
-					</h3>
+					<div className="ia-heading">
+						<h3>
+							<button type="button" data-ia-group={name} aria-expanded={open} onClick={() => setOpen(!open)}>
+								{t(name)}
+								<KeyboardArrowDownIcon />
+							</button>
+						</h3>
+						{name === "projects" && (
+							<button
+								type="button"
+								data-coding-things-switch={model.thingsShown}
+								title={t(model.thingsShown)}
+								aria-label={t(model.thingsShown)}
+								onClick={() => model.showThings(next[model.thingsShown])}
+							>
+								<LayersIcon />
+							</button>
+						)}
+					</div>
 				);
 			},
 		})),
@@ -59,7 +79,9 @@ export default defineFacet((_host, self) => {
 
 const next = { none: "content", content: "all", all: "none" } as const;
 function Footer({ model }: { model: RailFootModel }) {
-	const { frame, inbox, settings, things } = model;
+	const { frame, inbox, settings } = model;
+	// Desktop hosts already supply Home beside their machine switcher.
+	const hostHome = useRegistry(HostKeepsSignIn) && frame.kind === "sidebar";
 	const compact = frame.kind === "sidebar" && frame.collapsed;
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
@@ -107,9 +129,11 @@ function Footer({ model }: { model: RailFootModel }) {
 			<span data-coding-pi-mark="">
 				<PiMark size={24} />
 			</span>
-			<a className="ia-chip" title={t("home")} aria-label={t("home")} href={href(homePath([]))}>
-				<HomeIcon />
-			</a>
+			{!hostHome && (
+				<a className="ia-chip" title={t("home")} aria-label={t("home")} href={href(homePath([]))}>
+					<HomeIcon />
+				</a>
+			)}
 		</>
 	);
 	const mail = inbox && (
@@ -131,18 +155,6 @@ function Footer({ model }: { model: RailFootModel }) {
 		<div ref={foot} className="ia-footer" data-coding-rail-foot="">
 			{slots ? createPortal(home, slots.start) : home}
 			{slots ? createPortal(mail, slots.end) : mail}
-			{!compact && (
-				<button
-					type="button"
-					className="ia-chip"
-					data-coding-things-switch={things.shown}
-					aria-label={t(things.shown)}
-					title={t(things.shown)}
-					onClick={() => things.show(next[things.shown])}
-				>
-					<LayersIcon />
-				</button>
-			)}
 			<div className="ia-tools">
 				{settings && (
 					<button
