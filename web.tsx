@@ -131,6 +131,18 @@ function Footer({ model }: { model: RailFootModel }) {
 			setSlots(undefined);
 			return;
 		}
+		// Reserve the actual toolbar height, including any wrapped plugin actions.
+		const listFrame =
+			compact || !area?.matches("[data-coding-sidebar]")
+				? null
+				: bar.closest("[data-coding-rail-scroll]")?.parentElement;
+		const resize = new ResizeObserver(() => {
+			if (listFrame) listFrame.style.setProperty("--ia-actions-height", `${bar.getBoundingClientRect().height}px`);
+		});
+		if (listFrame) {
+			listFrame.setAttribute("data-ia-list-frame", "");
+			resize.observe(bar);
+		}
 		const start = document.createElement("span"),
 			end = document.createElement("span");
 		start.className = "ia-start";
@@ -153,6 +165,9 @@ function Footer({ model }: { model: RailFootModel }) {
 		setSlots({ start, end });
 		return () => {
 			observer.disconnect();
+			resize.disconnect();
+			listFrame?.removeAttribute("data-ia-list-frame");
+			listFrame?.style.removeProperty("--ia-actions-height");
 			if (titled?.title === createLabel) titled.removeAttribute("title");
 			start.remove();
 			end.remove();

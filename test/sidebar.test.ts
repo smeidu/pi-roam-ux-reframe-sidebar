@@ -128,6 +128,14 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 			);
 		}
 		await shot("phone");
+		assert.equal(
+			await browser.evaluate(`(()=>{
+ const drawer=document.querySelector('[data-coding-drawer]');
+ const actions=drawer.querySelector('[data-coding-rail-actions]');
+ return actions.getBoundingClientRect().bottom>drawer.getBoundingClientRect().bottom-120;
+ })()`),
+			true,
+		);
 	} finally {
 		await page.close(context);
 	}
@@ -163,6 +171,18 @@ it("docks beside host Home, aligns Pi and falls back when space runs out", async
 	try {
 		const { browser } = page;
 		const store = await thingsStore(page.server.host, context);
+		for (let index = 0; index < 35; index++) {
+			await store.makeWorkspace(
+				{
+					workspace: store.pi,
+					kind: SessionWorkspace.name,
+					name: `Research ${index}`,
+					input: {},
+					by: { kind: "plugin", plugin: ids.plugin("test.maker") },
+				},
+				context,
+			);
+		}
 		const session = await store.makeWorkspace(
 			{
 				workspace: store.pi,
@@ -193,6 +213,20 @@ it("docks beside host Home, aligns Pi and falls back when space runs out", async
 					join(process.env.IA_SHOTS, row.includes("compact") ? "host-compact.png" : "host-wide.png"),
 				);
 			assert.deepEqual(metrics, [236, 58, 22, 8, true]);
+			if (row === "[data-coding-rail-actions]") {
+				await browser.wait(`document.querySelector('[data-coding-rail-scroll]').scrollHeight>innerHeight`);
+				const result = await browser.evaluate(`(()=>{
+ const scroll=document.querySelector('[data-coding-rail-scroll]');
+ const actions=document.querySelector('[data-coding-rail-actions]');
+ const before=actions.getBoundingClientRect();
+ scroll.scrollTop=scroll.scrollHeight;
+ const after=actions.getBoundingClientRect();
+ const last=document.querySelector('[data-coding-archive]').getBoundingClientRect();
+ const clickable=[...actions.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))});
+ return [scroll.scrollTop>0,before.top===after.top,after.bottom>innerHeight-30,last.bottom<=after.top,clickable];
+ })()`);
+				assert.deepEqual(result, [true, true, true, true, true]);
+			}
 			await browser.click("[data-coding-rail-collapse]");
 		}
 		await browser.click("[data-ia-docked] [data-coding-pi-settings]");

@@ -238,3 +238,50 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 	width: 18px;
 	height: 18px;
 }
+
+/* The native toolbar stays in its React tree. Anchor it to the scroll area's
+ * outer box, leaving only the list inside the scrolling viewport. */
+[data-coding-sidebar] [data-ia-list-frame] {
+	position: relative;
+	padding-bottom: var(--ia-actions-height, 60px);
+}
+[data-ia-list-frame] [data-coding-rail-actions]:has(.ia-start) {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	padding: 12px calc(var(--rail-inset) + 3px) 2px;
+	border-top: 1px solid var(--ia-line);
+}
+[data-ia-list-frame] [data-coding-browse] {
+	padding-block: 8px;
+}
+[data-coding-sidebar]:has([data-ia-list-frame]) .ia-footer:not(:has([data-ia-docked])) {
+	padding-top: 6px;
+	border: 0;
+}
+/* Compact mode already has a separate vertical toolbar. Keep it above any
+ * fallback controls and below the flexible space, even with no projects. */
+[data-coding-sidebar][data-collapsed]:has(.ia-start) > [data-coding-compact-top] {
+	order: 1;
+}
+[data-coding-sidebar][data-collapsed]:has(.ia-start) > :has(> .ia-footer) {
+	order: 2;
+}
+/* The phone drawer has no outer scroll-area wrapper. */
+[data-coding-drawer-kept] [data-coding-rail]:has(.ia-start) {
+	min-height: 100%;
+}
+[data-coding-drawer-kept] [data-coding-rail-actions]:has(.ia-start) {
+	order: 1;
+	margin-top: auto;
+	flex: none;
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	padding-block: 10px;
+	border-top: 1px solid var(--ia-line);
+	background: var(--semantic-color-background-canvas);
+}
+html[data-rf-theme="smeidu"] [data-coding-drawer-kept] [data-coding-rail-actions]:has(.ia-start) {
+	background: var(--ember-rail);
+}
