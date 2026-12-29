@@ -111,7 +111,7 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 			await browser.wait('document.documentElement.dataset.rfTheme==="smeidu"');
 			assert.equal(
 				await browser.evaluate('getComputedStyle(document.querySelector("[data-coding-sidebar]")).backgroundColor'),
-				"rgb(246, 244, 240)",
+				"rgb(251, 243, 233)",
 			);
 			await shot("ember");
 		}
@@ -119,6 +119,14 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 		await browser.click("[data-coding-rail-open]");
 		await browser.settled("[data-coding-drawer] .ia-start a");
 		await browser.settled("[data-coding-drawer]");
+		if (process.env.IA_THEMES) {
+			assert.equal(
+				await browser.evaluate(
+					'getComputedStyle(document.querySelector("[data-coding-drawer-kept]")).backgroundColor',
+				),
+				"rgb(251, 243, 233)",
+			);
+		}
 		await shot("phone");
 	} finally {
 		await page.close(context);

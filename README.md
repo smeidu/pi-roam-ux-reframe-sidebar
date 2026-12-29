@@ -16,14 +16,14 @@ In Pi Roam, open **Plugins → Add plugin** as the Pi owner, paste the Git sourc
 git:github.com/smeidu/pi-roam-ux-reframe-sidebar@main
 ```
 
-To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.1`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
+To pin this release instead, use `git:github.com/smeidu/pi-roam-ux-reframe-sidebar@v0.1.2`. Install only one source. Open the **Coding** app. To restore the original sidebar, disable this plugin and apply.
 
 ## Using the sidebar
 
 - **+** starts a session when available. The adjacent **⋯** opens Pi’s creation menu. Search and Inbox keep their original commands and permissions.
 - **Pinned** appears when you pin a session. **Projects** contains the native workspace tree, including loose sessions. **More** contains Archive and, when the optional Automation plugin contributes a nonempty list, Automations. Fold choices are saved per person and sidebar root on this device.
 - The layers button beside **Projects** cycles through Pi’s Things visibility options. **Settings** and **Collapse** sit together at the bottom. Click the bottom button in the compact sidebar to expand again.
-- With [UI Themes](https://github.com/smeidu/pi-roam-ux-reframe-themes) set to **smeidu’s choice**, the sidebar uses the [UX-reframe site’s](https://roam-reframed.smeidu.com/#foundations) light paper (`#F6F4F0`). Otherwise the sidebar follows Pi’s theme.
+- With [UI Themes](https://github.com/smeidu/pi-roam-ux-reframe-themes) set to **smeidu’s choice**, the sidebar and phone drawer follow the theme’s warm ivory background (UI Themes 0.1.4 or later). Otherwise the sidebar follows Pi’s theme.
 
 ## Compatibility
 
@@ -41,6 +41,6 @@ npm run check
 npm test
 ```
 
-Tests use an isolated Pi with sample sessions. Optionally point `IA_THEMES` at a local copy of UI Themes to exercise the paper palette. Set `IA_SHOTS` to an existing directory to save browser screenshots.
+Tests use an isolated Pi with sample sessions. Optionally point `IA_THEMES` at a local copy of UI Themes 0.1.4 to exercise the paper palette. Set `IA_SHOTS` to an existing directory to save browser screenshots.
 
 MIT license.

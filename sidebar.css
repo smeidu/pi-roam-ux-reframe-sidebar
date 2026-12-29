@@ -60,9 +60,8 @@
 }
 html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 	:is([data-coding-sidebar], [data-coding-drawer-kept]):has(.ia-footer) {
-	background: #f6f4f0;
-	--ia-line: #ded8d2;
-	--ia-face: #fffaf6;
+	/* Let UI Themes paint the sidebar and drawer as well as the button faces. */
+	--ia-line: var(--ember-stroke, var(--semantic-color-border-secondary));
 }
 [data-coding-rail-actions]:has(.ia-start) {
 	flex-flow: row wrap;
