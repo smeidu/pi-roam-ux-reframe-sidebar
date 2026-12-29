@@ -52,6 +52,7 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 		const shot = async (name: string) => {
 			if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, `ia-${name}.png`));
 		};
+		await browser.settled("[data-ia-plugins]");
 		await shot("expanded");
 		const layers = ".ia-heading [data-coding-things-switch]";
 		await browser.settled("[data-coding-rail-actions] .ia-start a");
@@ -203,6 +204,14 @@ it("docks beside host Home, aligns Pi and falls back when space runs out", async
 			await browser.settled(`${row} [data-coding-pi-mark]`);
 			assert.equal(await browser.evaluate(`document.querySelector('${row} .ia-start a')===null`), true);
 			await browser.settled("[data-ia-docked]");
+			const actions = await browser.evaluate(`(()=>{
+ const bar=document.querySelector('${row}');
+ const icons=[...bar.querySelectorAll('button svg, a svg')];
+ const colors=new Set(icons.map(icon=>getComputedStyle(icon).color));
+ const dock=document.querySelector('[data-ia-docked]');
+ return [bar.querySelector('[data-ia-plugins]')?.getAttribute('aria-label'),colors.size,getComputedStyle(dock,'::before').pointerEvents];
+ })()`);
+			assert.deepEqual(actions, ["Plugins", 1, "none"]);
 			const metrics = await browser.evaluate(`(()=>{
  const group=document.querySelector('[data-ia-docked]');const box=group.getBoundingClientRect();
  const mark=document.querySelector('${row} [data-coding-pi-mark] svg').getBoundingClientRect();
@@ -234,6 +243,8 @@ it("docks beside host Home, aligns Pi and falls back when space runs out", async
 		await browser.evaluate(`document.documentElement.style.setProperty('--titlebar-area-width','52px')`);
 		await browser.wait('!document.querySelector("[data-ia-docked]")');
 		await browser.settled(".ia-footer [data-coding-rail-collapse]");
+		await browser.click("[data-ia-plugins]");
+		await browser.wait(`new URL(location.href).searchParams.get('app')==='pi.chrome.plugins'`);
 	} finally {
 		await page.close(context);
 	}

@@ -220,7 +220,7 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 	transform: translateY(-50%);
 	flex-direction: row;
 	--ia-size: 28px;
-	border-radius: 9px;
+	border-radius: 0 9px 9px 0;
 }
 .ia-footer .ia-tools[data-ia-docked] button {
 	width: 28px;
@@ -284,4 +284,27 @@ html:root[data-smeidu-reframe][data-rf-theme="smeidu"]
 }
 html[data-rf-theme="smeidu"] [data-coding-drawer-kept] [data-coding-rail-actions]:has(.ia-start) {
 	background: var(--ember-rail);
+}
+
+/* The built-in New and Search actions use secondary icon ink by default.
+ * Match Inbox without overriding the three brand colours of the Pi mark. */
+:is([data-coding-rail-actions], [data-coding-compact-top]):has(.ia-start) :is(button, a.ia-chip) svg {
+	color: var(--semantic-color-text-primary);
+}
+
+/* Radius paints Home above this page in the last slot of the host strip.
+ * Extend only the group's background and border under that slot. Neither
+ * the row reservation nor the pointer area extends into host controls. */
+.ia-footer .ia-tools[data-ia-docked]::before {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+	right: calc(100% + 1px);
+	top: -1px;
+	bottom: -1px;
+	width: 36px;
+	background: var(--ia-face);
+	border: 1px solid var(--ia-line);
+	border-right: 0;
+	border-radius: 9px 0 0 9px;
 }

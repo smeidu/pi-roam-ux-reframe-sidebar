@@ -13,12 +13,20 @@ import {
 	PiMark,
 	plugin,
 	SettingsIcon,
+	ShapesIcon,
 	useLinkHref,
+	useMe,
 	useMessages,
 	usePageSlot,
 	useRegistry,
 } from "@earendil-works/pi-roam/v1/web";
-import { HostKeepsSignIn, useTitleRow, useTitleRowRegion } from "@earendil-works/pi-roam/v1/web/chrome";
+import {
+	messages as chrome,
+	HostKeepsSignIn,
+	PluginsApp,
+	useTitleRow,
+	useTitleRowRegion,
+} from "@earendil-works/pi-roam/v1/web/chrome";
 import {
 	CodingRailSections,
 	type RailFootModel,
@@ -119,6 +127,8 @@ function Footer({ model }: { model: RailFootModel }) {
 	const compact = frame.kind === "sidebar" && frame.collapsed;
 	const { t } = useMessages(messages);
 	const href = useLinkHref();
+	const me = useMe();
+	const pluginsLabel = useMessages(chrome).t("plugins");
 	const foot = useRef<HTMLDivElement>(null);
 	const [slots, setSlots] = useState<{ start: HTMLElement; end: HTMLElement }>();
 	const createLabel = t("create");
@@ -199,11 +209,27 @@ function Footer({ model }: { model: RailFootModel }) {
 			{inbox.waiting && <span data-coding-inbox-badge="" />}
 		</button>
 	);
+	const endActions = (
+		<>
+			{mail}
+			{me?.kind === "person" && me.owner && (
+				<a
+					className="ia-chip"
+					data-ia-plugins=""
+					title={pluginsLabel}
+					aria-label={pluginsLabel}
+					href={href(homePath([], PluginsApp))}
+				>
+					<ShapesIcon />
+				</a>
+			)}
+		</>
+	);
 	const toggle = t(compact ? "expand" : "collapse");
 	return (
 		<div ref={foot} className="ia-footer" data-ia-host-row={hostRow ? "" : undefined} data-coding-rail-foot="">
 			{slots ? createPortal(home, slots.start) : home}
-			{slots ? createPortal(mail, slots.end) : mail}
+			{slots ? createPortal(endActions, slots.end) : endActions}
 			<div ref={setElement} className="ia-tools" data-ia-docked={dock ? "" : undefined}>
 				{settings && (
 					<button
