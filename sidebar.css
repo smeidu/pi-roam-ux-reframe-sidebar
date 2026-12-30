@@ -359,6 +359,62 @@ body:has([data-coding-drawer] [data-ia-shared] button:focus-visible) [data-share
 	inline-size: 19px;
 	block-size: 19px;
 }
+/* Keep the 32px host slot's centre, but match the 38px Home/Settings
+ * surround. The extra 3px on each side still leaves a 5px gap. */
+[data-shared-phone-bar][data-top-bar="phone"]:has(.ia-phone-title) :is([data-coding-rail-open], [data-ia-return-rail]) {
+	box-sizing: border-box;
+	inline-size: 38px;
+	block-size: 38px;
+	padding: 0;
+	margin-inline: -3px;
+	border-radius: 10px;
+	background-color: var(--semantic-color-background-surface);
+	border: 1px solid var(--semantic-color-border-secondary);
+	color: var(--semantic-color-text-primary);
+	&:is(:hover, :active) {
+		background-image: linear-gradient(
+			var(--semantic-color-background-fill-ghost-neutral-hover),
+			var(--semantic-color-background-fill-ghost-neutral-hover)
+		);
+	}
+	& svg {
+		width: 19px;
+		height: 19px;
+	}
+}
+[data-shared-phone-bar][data-second-row]:has(.ia-phone-title) :is([data-coding-rail-open], [data-ia-return-rail]) {
+	margin-block-start: -3px;
+}
+/* Radius owns the switcher. Extend only the group's surface behind it,
+ * and only when Home is first in the actual shared row, not in More. */
+.ia-device-face {
+	display: none;
+}
+[data-shared-phone-bar]:not([data-second-row])
+	[data-title-bar-slot="items"]
+	> :not([hidden])
+	> [data-title-bar-item]:first-child
+	.ia-phone-title
+	.ia-tools:has(.ia-device-face) {
+	position: relative;
+	border-radius: 0 10px 10px 0;
+	& > a.ia-chip {
+		border-radius: 0;
+	}
+	& > .ia-device-face {
+		display: block;
+		box-sizing: border-box;
+		position: absolute;
+		right: calc(100% + 1px);
+		top: -1px;
+		bottom: -1px;
+		pointer-events: none;
+		background: var(--ia-face);
+		border: 1px solid var(--ia-line);
+		border-right: none;
+		border-radius: 10px 0 0 10px;
+	}
+}
 /* The built-in New and Search actions use secondary icon ink by default.
  * Match Inbox without overriding the three brand colours of the Pi mark. */
 :is([data-coding-rail-actions], [data-coding-compact-top]):has(.ia-start) :is(button, a.ia-chip) svg {

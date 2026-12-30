@@ -383,12 +383,43 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 		await browser.settled(".ia-footer [data-coding-rail-collapse]");
 		await browser.click("[data-ia-plugins]");
 		await browser.wait(`new URL(location.href).searchParams.get('app')==='pi.chrome.plugins'`);
+		if (process.env.IA_THEMES) {
+			await page.open("/?modal=pi.chrome.me/preferences");
+			await browser.settled("[data-reframe-switch]");
+			await browser.click("[data-reframe-switch]");
+			await browser.click("[data-rf-option=smeidu]");
+			await browser.wait('document.documentElement.dataset.rfTheme==="smeidu"');
+		}
 		await browser.size(PHONE);
 		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
 		await browser.evaluate(`(()=>{const root=document.documentElement.style;
  for(const [key,value] of Object.entries({'titlebar-area-x':'114px','titlebar-area-y':'38px','titlebar-area-height':'48px','titlebar-area-width':'calc(100vw - 164px)','safe-area-inset-top':'86px','safe-area-inset-bottom':'24px','safe-area-inset-left':'0px','safe-area-inset-right':'0px'}))root.setProperty('--'+key,value);})()`);
 		await browser.settled("[data-shared-phone-bar] [data-coding-rail-open]");
 		await browser.settled("[data-shared-phone-bar] .ia-phone-title [data-coding-pi-settings]");
+		if (process.env.IA_THEMES) await browser.wait('document.documentElement.dataset.rfTheme==="smeidu"');
+		if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, "ia-toolbar.png"));
+		// The host supplies the actual switcher; its decorative segment must
+		// follow the host bounds without taking clicks or moving the rail button.
+		const checkPhoneGroup = async (button: string, homeLeft: number) => {
+			const result = await browser.evaluate(`(()=>{
+ const header=document.querySelector('[data-shared-phone-bar]');
+ const rail=header.querySelector('${button}');
+ const face=header.querySelector('.ia-device-face');
+ const tools=header.querySelector('.ia-phone-title .ia-tools');
+ const r=rail.getBoundingClientRect(), f=face.getBoundingClientRect(), t=tools.getBoundingClientRect();
+ const matching=[rail,face].every(el=>{
+ const style=getComputedStyle(el),group=getComputedStyle(tools);
+ return style.backgroundColor===group.backgroundColor&&style.borderTopColor===group.borderTopColor;
+ });
+ return [r.left,r.width,r.height,f.left-r.right,f.right,t.left,t.height,
+ r.top===t.top&&f.top===t.top&&f.bottom===t.bottom,matching,getComputedStyle(face).pointerEvents];
+ })()`);
+			assert.deepEqual(result, [5, 38, 38, 5, homeLeft, homeLeft, 38, true, true, "none"]);
+		};
+		await checkPhoneGroup("[data-coding-rail-open]", 114);
+		await browser.evaluate(`document.documentElement.style.setProperty('--titlebar-area-x','118px')`);
+		await checkPhoneGroup("[data-coding-rail-open]", 118);
+		await browser.evaluate(`document.documentElement.style.setProperty('--titlebar-area-x','114px')`);
 		await browser.evaluate(`(()=>{
  const controls=document.querySelector('[data-shared-phone-bar] .ia-phone-title');
  const buttons=[...controls.querySelectorAll('a,button')];
@@ -449,6 +480,7 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 			await browser.settled("[data-coding-drawer]");
 		};
 		await plugins();
+		await checkPhoneGroup("[data-ia-return-rail]", 114);
 		if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, "ia-plugins.png"));
 		await browser.click("[data-ia-return-rail]");
 		await browser.settled("[data-coding-drawer]");
