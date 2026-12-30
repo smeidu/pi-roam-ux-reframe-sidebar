@@ -8,13 +8,13 @@ Part of the [UX-reframe plugin collection](https://github.com/search?q=user%3Asm
 
 **Desktop · Radius** — Keep *East coast walks* pinned while folding Projects and More, or collapse the sidebar to an icon strip.
 
-[![Expanded, folded and compact sidebars under the Radius header. Only Pinned is open in the middle view.][sidebar-desktop]][sidebar-desktop]
+[![Expanded, folded and compact sidebars under the Radius header. Only Pinned is open in the middle view.](https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/sidebar-desktop.webp)][sidebar-desktop]
 
 [sidebar-desktop]: https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/sidebar-desktop.webp
 
 **Mobile · Radius** — The header stays in place when you open the drawer. Quick actions stay at the bottom.
 
-[![A sample chat on a phone, then the open sidebar showing a pinned session, projects and quick actions below the same Radius header.][sidebar-mobile]][sidebar-mobile]
+[![A sample chat on a phone, then the open sidebar showing a pinned session, projects and quick actions below the same Radius header.](https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/sidebar-mobile.webp)][sidebar-mobile]
 
 [sidebar-mobile]: https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/sidebar-mobile.webp
 
