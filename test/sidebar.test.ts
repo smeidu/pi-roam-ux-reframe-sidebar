@@ -407,14 +407,15 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
  const face=header.querySelector('.ia-device-face');
  const tools=header.querySelector('.ia-phone-title .ia-tools');
  const r=rail.getBoundingClientRect(), f=face.getBoundingClientRect(), t=tools.getBoundingClientRect();
+ const edges=[r.left-2.5,r.right+2.5].every(x=>rail.contains(document.elementFromPoint(x,r.top+19)));
  const matching=[rail,face].every(el=>{
  const style=getComputedStyle(el),group=getComputedStyle(tools);
  return style.backgroundColor===group.backgroundColor&&style.borderTopColor===group.borderTopColor;
  });
  return [r.left,r.width,r.height,f.left-r.right,f.right,t.left,t.height,
- r.top===t.top&&f.top===t.top&&f.bottom===t.bottom,matching,getComputedStyle(face).pointerEvents];
+ r.top===t.top&&f.top===t.top&&f.bottom===t.bottom,matching,edges,getComputedStyle(face).pointerEvents];
  })()`);
-			assert.deepEqual(result, [5, 38, 38, 5, homeLeft, homeLeft, 38, true, true, "none"]);
+			assert.deepEqual(result, [8, 32, 38, 8, homeLeft - 8, homeLeft - 8, 38, true, true, true, "none"]);
 		};
 		await checkPhoneGroup("[data-coding-rail-open]", 114);
 		await browser.evaluate(`document.documentElement.style.setProperty('--titlebar-area-x','118px')`);
@@ -457,7 +458,7 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
  list.getBoundingClientRect().bottom<=end.top,last.bottom<=end.top,Math.round(innerHeight-end.bottom),
  end.bottom-footer.querySelector('[data-coding-new]').getBoundingClientRect().bottom>=24];
  })()`);
-		assert.deepEqual(mobile, [114, 62, true, true, true, true, true, 1, true]);
+		assert.deepEqual(mobile, [106, 62, true, true, true, true, true, 1, true]);
 		for (const name of ["more", "projects", "pinned"]) {
 			const button = `[data-coding-drawer] [data-ia-group="${name}"]`;
 			await browser.click(button);

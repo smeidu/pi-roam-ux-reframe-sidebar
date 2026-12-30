@@ -127,7 +127,9 @@ function SharedHeader() {
 							<span
 								aria-hidden="true"
 								className="ia-device-face"
-								style={{ width: `calc(var(--titlebar-area-x) - ${railLeft + 40}px)` }}
+								style={{
+									width: `calc(var(--titlebar-area-x) - ${railLeft + 40}px - var(--ia-switcher-trim, 0px))`,
+								}}
 							/>
 						)}
 						<a className="ia-chip" title={t("home")} aria-label={t("home")} href={href(homePath([]))}>
