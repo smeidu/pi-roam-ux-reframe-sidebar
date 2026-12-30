@@ -6,9 +6,17 @@ Keep New, Search and Inbox beside the Pi logo in a sticky footer while the proje
 
 Part of the [UX-reframe plugin collection](https://github.com/search?q=user%3Asmeidu+topic%3Api-roam-ux-reframe&type=repositories). Works without a theme plugin.
 
-| Default | smeidu’s choice | Compact |
-| --- | --- | --- |
-| ![Sidebar with one pinned session and two other sessions](docs/expanded.png) | ![Light paper sidebar with cream buttons](docs/ember.png) | ![Compact sidebar](docs/compact.png) |
+**Desktop · Radius** — Keep *East coast walks* pinned while folding Projects and More, or collapse the sidebar to an icon strip.
+
+[![Expanded, folded and compact sidebars under the Radius header. Only Pinned is open in the middle view.][sidebar-desktop]][sidebar-desktop]
+
+[sidebar-desktop]: https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/sidebar-desktop.webp
+
+**Mobile · Radius** — The header stays in place when you open the drawer. Quick actions stay at the bottom.
+
+[![A sample chat on a phone, then the open sidebar showing a pinned session, projects and quick actions below the same Radius header.][sidebar-mobile]][sidebar-mobile]
+
+[sidebar-mobile]: https://raw.githubusercontent.com/smeidu/pi-roam-ux-reframe-stack/c62032456bce1213c1f6ce51eeaa658cdb04d316/docs/screenshots/sidebar-mobile.webp
 
 ## Install
 
