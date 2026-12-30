@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { it, type TestContext } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { MyPreferences } from "@earendil-works/pi-roam/v1/preferences";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { DESKTOP, ids, openPage, owner, PHONE, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 
@@ -136,8 +137,12 @@ it("groups native rows, keeps actions available when collapsed and supports the 
 			await browser.settled("[data-coding-pinned-item]");
 			await browser.wait('document.documentElement.dataset.rfTheme==="smeidu"');
 			assert.equal(
-				await browser.evaluate('getComputedStyle(document.querySelector("[data-coding-sidebar]")).backgroundColor'),
-				"rgb(251, 243, 233)",
+				await browser.evaluate(`(() => {
+ const rail=document.querySelector('[data-coding-sidebar]');
+ return getComputedStyle(rail).backgroundColor==='rgb(251, 243, 233)' ||
+   getComputedStyle(rail,'::before').backgroundImage.startsWith('linear-gradient(rgb(255, 250, 246)');
+ })()`),
+				true,
 			);
 			await shot("ember");
 		}
@@ -382,6 +387,22 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 			},
 			context,
 		);
+		const selectTheme = async (choice: "eink" | "smeidu") => {
+			await page.server.host.root(
+				async (ctx) => {
+					for (const [key, value] of [
+						["smeidu.reframe.enabled", true],
+						["smeidu.reframe.ui-theme", choice],
+					] as const) {
+						const setting = await ctx.get(MyPreferences, { key });
+						await setting.set({ version: 1, value }, ctx);
+					}
+				},
+				context,
+				{ principal: page.as },
+			);
+		};
+		if (process.env.IA_THEMES) await selectTheme("eink");
 		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
 		await browser.settled("[data-coding-places]");
 		await browser.click("[data-coding-places] [data-coding-more]");
@@ -418,6 +439,21 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 			assert.deepEqual(metrics, [false, 1, true, true, true, true]);
 			if (row === "[data-coding-rail-actions]") {
 				await browser.wait(`document.querySelector('[data-coding-rail-scroll]').scrollHeight>innerHeight`);
+				const overflowing = "[data-coding-sidebar] [data-ia-list-frame][data-overflow-y-end]";
+				await browser.settled(overflowing);
+				await browser.evaluate("document.activeElement?.blur()");
+				if (process.env.IA_SHOTS) await browser.screenshot(join(process.env.IA_SHOTS, "desktop-long-list.png"));
+				const fade = await browser.evaluate(`(() => {
+ const frame=document.querySelector('${overflowing}');
+ const list=frame.querySelector('[data-coding-rail-scroll]');
+ const toolbar=frame.querySelector('[data-coding-rail-actions]');
+ const style=getComputedStyle(frame,'::after');
+ const fadeEnd=frame.getBoundingClientRect().bottom-parseFloat(style.insetBlockEnd);
+ return [style.backgroundImage.startsWith('linear-gradient'),
+   Math.abs(fadeEnd-list.getBoundingClientRect().bottom)<1,
+   fadeEnd<=toolbar.getBoundingClientRect().top+0.5];
+ })()`);
+				assert.deepEqual(fade, [true, true, true], "overflow fade ends above the pinned toolbar");
 				const result = await browser.evaluate(`(()=>{
  const scroll=document.querySelector('[data-coding-rail-scroll]');
  const actions=document.querySelector('[data-coding-rail-actions]');
@@ -429,6 +465,7 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
  return [scroll.scrollTop>0,before.top===after.top,after.bottom>innerHeight-30,last.bottom<=after.top,clickable];
  })()`);
 				assert.deepEqual(result, [true, true, true, true, true]);
+				await browser.wait(`!document.querySelector('${overflowing}')`);
 			}
 			await browser.click("[data-coding-rail-collapse]");
 		}
@@ -438,13 +475,7 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 		await browser.evaluate(`document.documentElement.style.setProperty('--titlebar-area-width','52px')`);
 		await browser.click("[data-coding-rail-actions] [data-coding-pi-settings=on]");
 		await browser.settled("[data-coding-rail-actions] [data-coding-pi-settings=off]");
-		if (process.env.IA_THEMES) {
-			await page.open("/?modal=pi.chrome.me/preferences");
-			await browser.settled("[data-reframe-switch]");
-			await browser.click("[data-reframe-switch]");
-			await browser.click("[data-rf-option=smeidu]");
-			await browser.wait('document.documentElement.dataset.rfTheme==="smeidu"');
-		}
+		if (process.env.IA_THEMES) await selectTheme("smeidu");
 		await browser.size(PHONE);
 		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
 		await browser.evaluate(`(()=>{const root=document.documentElement.style;
