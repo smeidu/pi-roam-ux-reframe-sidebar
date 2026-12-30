@@ -2,6 +2,8 @@
 
 Keep New, Search and Inbox beside the Pi logo in a sticky footer while the project list scrolls above it. Home joins them in a standalone desktop browser; hosted desktops keep their existing Home button instead. Fold Pinned, Projects and More independently, or collapse the whole Pi Roam Coding sidebar to a strip of icons.
 
+**[Pi Roam Reframed](https://roam-reframed.smeidu.com/)** · [Try the desktop and phone layouts](https://roam-reframed.smeidu.com/#sidebar) · [Install](#install)
+
 Part of the [UX-reframe plugin collection](https://github.com/search?q=user%3Asmeidu+topic%3Api-roam-ux-reframe&type=repositories). Works without a theme plugin.
 
 | Default | smeidu’s choice | Compact |
@@ -46,4 +48,14 @@ npm test
 
 Tests use an isolated Pi with sample sessions. Optionally point `IA_THEMES` at a local copy of UI Themes 0.1.4 to exercise the paper palette. Set `IA_SHOTS` to an existing directory to save browser screenshots.
 
-MIT license.
+## Feedback
+
+What works well for you, and what gets in the way? Send me feedback on [X (@smeidu)](https://x.com/smeidu) or by email at [markus@smeidu.com](mailto:markus@smeidu.com).
+
+— Markus Schmeiduch
+
+## License
+
+UX work: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Plugin code: [MIT](LICENSE)
+
+CC BY 4.0 covers my UX research and design work on [Pi Roam Reframed](https://roam-reframed.smeidu.com/).
