@@ -203,7 +203,7 @@ async function hostFixture(t: TestContext, mac = false) {
 	return policy;
 }
 
-it("keeps the native Mac footer on one line at default and minimum widths", async (t) => {
+it("keeps Mac Home beside the selector and the footer on one line at default and minimum widths", async (t) => {
 	const source = await copyFixture(t);
 	const policy = await hostFixture(t, true);
 	const page = await openPage(
@@ -278,19 +278,31 @@ it("keeps the native Mac footer on one line at default and minimum widths", asyn
 		assert.equal(await browser.evaluate(`!!document.querySelector('[data-ia-plugins]')`), false);
 		await browser.click("[data-coding-compact-top] [data-coding-rail-collapse]");
 		await browser.settled(`${bar} [data-coding-rail-collapse]`);
-		// A native Home region takes priority, including after a layout change.
-		const report = (sequence: number, width: number, x = 294) =>
-			browser.evaluate(
-				`window.dispatchEvent(new CustomEvent("pi-host",{detail:{kind:"values",version:1,sequence:${sequence},values:{titlebarArea:{x:338,y:0,width:innerWidth-338,height:52},regions:[{id:"home",x:${x},y:8,width:${width},height:36}]}}}))`,
+		// On macOS `home` is the Pi logo BEFORE the switcher. Reporting it must
+		// not unmount the dedicated house AFTER the switcher, even during resize.
+		for (const [sequence, x, logoWidth] of [
+			[1, 323, 36],
+			[2, 338, 0],
+			[3, 338, 36],
+		] as const) {
+			assert.deepEqual(
+				await browser.evaluate(`(async()=>{
+ const home=document.querySelector('[data-ia-mac-home]');
+ const x=${x};
+ const style=document.documentElement.style;
+ style.setProperty('--titlebar-area-x',x+'px');
+ style.setProperty('--titlebar-area-width','calc(100vw - '+x+'px)');
+ const values={titlebarArea:{x,y:0,width:innerWidth-x,height:52},regions:[
+   {id:'back-forward',x:95,y:8,width:75,height:36},
+   {id:'home',x:176,y:8,width:${logoWidth},height:36},
+   {id:'pi-switcher',x:212,y:8,width:x-220,height:36}]};
+ window.dispatchEvent(new CustomEvent('pi-host',{detail:{kind:'${sequence === 1 ? "hello" : "values"}',version:1,sequence:${sequence},values}}));
+ await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ return [document.querySelectorAll('[data-ia-mac-home]').length,home.isConnected,home.getBoundingClientRect().left,
+ home.contains(document.elementFromPoint(x+18,26))];})()`),
+				[1, true, x, true],
 			);
-		await report(2, 36);
-		await browser.wait(`!document.querySelector('[data-ia-mac-home]')`);
-		await report(1, 0);
-		assert.equal(await browser.evaluate(`!!document.querySelector('[data-ia-mac-home]')`), false);
-		await report(3, 0);
-		await browser.settled("[data-ia-mac-home]");
-		await report(4, 36, 338);
-		await browser.settled("[data-ia-mac-home]");
+		}
 		await browser.click("[data-ia-mac-home]");
 		await browser.wait(`location.pathname==="/"&&new URL(location.href).searchParams.get("app")==="pi.home.app"`);
 	} finally {
