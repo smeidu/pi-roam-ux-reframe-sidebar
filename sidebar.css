@@ -140,7 +140,7 @@ a.ia-chip[data-ia-mac-home] {
 	background: transparent;
 	border: 0;
 	border-radius: 0;
-	color: white;
+	color: light-dark(#4b4a49, white);
 }
 [data-ia-mac-home]::before {
 	content: "";
@@ -149,17 +149,19 @@ a.ia-chip[data-ia-mac-home] {
 	z-index: -1;
 	pointer-events: none;
 	border-radius: 50%;
-	border: 0.5px solid #fff3;
+	/* Follow the title bar’s scheme, not the OS: Straight Edge has a dark Mac header. */
+	border: 0.5px solid light-dark(#ffffffdb, #fff3);
 	background: linear-gradient(
 		to bottom,
-		light-dark(rgb(30 12 0 / 17%), #ffffff24),
-		light-dark(rgb(30 12 0 / 24%), #ffffff17) 23%,
-		light-dark(rgb(30 12 0 / 22%), #ffffff1a) 78%,
-		light-dark(rgb(30 12 0 / 17%), #ffffff24)
+		light-dark(#ffffffa6, #ffffff24),
+		light-dark(#ffffffa6, #ffffff17) 23%,
+		light-dark(#ffffffa6, #ffffff1a) 78%,
+		light-dark(#ffffffa6, #ffffff24)
 	);
 	box-shadow:
-		0 0.5px 4px #0000000c,
-		inset 0 0 2px #ffffff42;
+		0 7px 16px light-dark(#00000017, transparent),
+		0 0.5px 4px light-dark(transparent, #0000000c),
+		inset 0 0 2px light-dark(#ffffffdb, #ffffff42);
 }
 [data-ia-mac-home]:hover::before {
 	background-color: light-dark(#0001, #fff1);
@@ -174,7 +176,7 @@ a.ia-chip[data-ia-mac-home] {
 /* biome-ignore lint/correctness/noUnknownMediaFeatureName: prefers-reduced-transparency is a Media Queries Level 5 preference. */
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
 	[data-ia-mac-home]::before {
-		background: #454545;
+		background: light-dark(white, #454545);
 		border-color: currentColor;
 		box-shadow: none;
 	}

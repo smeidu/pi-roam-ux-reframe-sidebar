@@ -247,7 +247,21 @@ it("keeps Mac Home beside the selector and the footer on one line at default and
  return [face.borderRadius,face.pointerEvents,face.backgroundImage.includes('linear-gradient'),
  getComputedStyle(home.querySelector('svg')).color,
  [r.left+1,r.right-1].every(x=>[r.top+1,r.bottom-1].every(y=>home.contains(document.elementFromPoint(x,y))))];})()`),
-			["50%", "none", true, "rgb(255, 255, 255)", true],
+			["50%", "none", true, "rgb(75, 74, 73)", true],
+		);
+		// The native controls follow the title-bar scheme, which can differ from the main pane.
+		assert.deepEqual(
+			await browser.evaluate(`(() => {
+ const home = document.querySelector('[data-ia-mac-home]');
+ const face = () => getComputedStyle(home, '::before').backgroundImage;
+ const light = face();
+ home.style.colorScheme = 'dark';
+ const dark = face();
+ const icon = getComputedStyle(home.querySelector('svg')).color;
+ home.style.removeProperty('color-scheme');
+ return [light.includes('rgba(255, 255, 255'), dark !== light, icon];
+})()`),
+			[true, true, "rgb(255, 255, 255)"],
 		);
 		for (const width of ["", "299px", "298px", "280px", "245px", "0px"]) {
 			await browser.evaluate(
@@ -523,9 +537,8 @@ it("positions desktop and mobile host controls, keeps the phone footer clear of 
 				0,
 				46,
 				48,
-				6,
-				36,
-				6,
+				// UI Themes 0.1.29+ widens the visible face without changing the host hit region.
+				...(process.env.IA_THEMES ? [3, 38, 3] : [6, 36, 6]),
 				homeLeft - 8,
 				homeLeft - 8,
 				38,
